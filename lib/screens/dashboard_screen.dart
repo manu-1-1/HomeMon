@@ -346,10 +346,6 @@ class _DeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highlights = item.latestTelemetry
-        .topHighlights(maxCount: 2)
-        .where((e) => !e.key.toLowerCase().contains('attack'))
-        .toList();
     final pred = item.attackPrediction;
 
     return Card(
@@ -395,24 +391,6 @@ class _DeviceCard extends StatelessWidget {
                 'Type: ${item.device.displayType}  |  Last seen: ${Formatters.formatRelativeTime(item.lastCommunicationMs)}',
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
               ),
-              const SizedBox(height: 8),
-              if (highlights.isEmpty)
-                Text(
-                  'No telemetry yet',
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                )
-              else
-                Wrap(
-                  spacing: 12,
-                  children: highlights
-                      .map(
-                        (e) => Text(
-                          '${e.key}: ${e.value.formattedValue}',
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      )
-                      .toList(),
-                ),
               const Divider(height: 16),
               Row(
                 children: [

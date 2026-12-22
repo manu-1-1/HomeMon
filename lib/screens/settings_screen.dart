@@ -16,26 +16,17 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _urlController;
-  late TextEditingController _timeoutController;
-  late TextEditingController _attackKeyController;
 
   @override
   void initState() {
     super.initState();
     final settings = ref.read(settingsProvider);
     _urlController = TextEditingController(text: settings.baseUrl);
-    _timeoutController = TextEditingController(
-      text: settings.heartbeatTimeoutSeconds.toString(),
-    );
-    _attackKeyController =
-        TextEditingController(text: settings.attackPredictionKey);
   }
 
   @override
   void dispose() {
     _urlController.dispose();
-    _timeoutController.dispose();
-    _attackKeyController.dispose();
     super.dispose();
   }
 
@@ -43,10 +34,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!_formKey.currentState!.validate()) return;
     final notifier = ref.read(settingsProvider.notifier);
     await notifier.updateBaseUrl(_urlController.text);
-    final timeout = int.tryParse(_timeoutController.text.trim()) ??
-        AppSettings.defaultHeartbeatTimeoutSeconds;
-    await notifier.updateHeartbeatTimeout(timeout);
-    await notifier.updateAttackPredictionKey(_attackKeyController.text);
     await ref.read(devicesProvider.notifier).refresh();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -56,7 +43,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final settings = ref.watch(settingsProvider);
     final auth = ref.watch(authProvider);
 
     return Scaffold(
@@ -108,42 +94,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       keyboardType: TextInputType.url,
                       validator: AppSettings.validateUrl,
                     ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _timeoutController,
-                      decoration: const InputDecoration(
-                        labelText: 'Offline Timeout (seconds)',
-                        hintText: '15',
-                      ),
-                      keyboardType: TextInputType.number,
-                      validator: (v) {
-                        final n = int.tryParse(v?.trim() ?? '');
-                        if (n == null || n < 5 || n > 3600) {
-                          return 'Enter 5 - 3600 seconds';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _attackKeyController,
-                      decoration: const InputDecoration(
-                        labelText: 'Attack Prediction Key (optional)',
-                        hintText: 'Auto-detect (e.g. attack_prediction)',
-                        helperText:
-                            'Leave blank to auto-detect from Rule Chain telemetry/attributes',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Always enforce offline timeout'),
-                      value: settings.enforceHeartbeatTimeout,
-                      onChanged: (val) => ref
-                          .read(settingsProvider.notifier)
-                          .setEnforceHeartbeatTimeout(val),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
